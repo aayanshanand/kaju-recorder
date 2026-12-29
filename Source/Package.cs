@@ -121,6 +121,8 @@ internal static class Package {
    try{
     using(var helper=Process.GetProcessById(pid)){
      if(!String.Equals(helper.MainModule.FileName,Path.Combine(dir,App),StringComparison.OrdinalIgnoreCase))return;
+     // Keep the process handle open so ExitCode remains available after exit.
+     var handle=helper.Handle;
      if(!helper.WaitForExit(30000)||helper.ExitCode!=0)return;
     }
     Local(dir);Clear(Path.Combine(dir,"previous"));Clear(dir);
