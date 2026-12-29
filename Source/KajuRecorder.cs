@@ -7,7 +7,7 @@ using System.IO;
 using System.Threading;
 using ScreenRecorderLib;
 
-class KajuRecorder:Form {
+partial class KajuRecorder:Form {
  readonly System.Media.SoundPlayer startedCue=new System.Media.SoundPlayer(typeof(KajuRecorder).Assembly.GetManifestResourceStream("Start.wav"));
  readonly System.Media.SoundPlayer savedCue=new System.Media.SoundPlayer(typeof(KajuRecorder).Assembly.GetManifestResourceStream("Saved.wav"));
  bool announced;
@@ -154,7 +154,7 @@ class KajuRecorder:Form {
   profile.Text=height+"p   /   "+fps+" fps   /   H.264 MP4"+(height==720&&fps==60?"   /   Adaptive":"");
  }
  public KajuRecorder(){
-  Text="Kaju Recorder";BackColor=ink;ClientSize=new Size(618,586);FormBorderStyle=FormBorderStyle.FixedSingle;MaximizeBox=false;StartPosition=FormStartPosition.CenterScreen;
+  Text="Kaju Recorder";BackColor=ink;ClientSize=new Size(618,630);FormBorderStyle=FormBorderStyle.FixedSingle;MaximizeBox=false;StartPosition=FormStartPosition.CenterScreen;
   Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
   config=Path.Combine(Application.StartupPath,"settings.txt");dir=Path.Combine(Application.StartupPath,"Recordings");
   var logo=new PictureBox{Bounds=new Rectangle(24,18,52,52),SizeMode=PictureBoxSizeMode.Zoom,Image=Image.FromStream(typeof(KajuRecorder).Assembly.GetManifestResourceStream("Brand.png"))};Controls.Add(logo);
@@ -195,8 +195,9 @@ class KajuRecorder:Form {
   };
   Shown+=(s,e)=>{bool a=RegisterHotKey(Handle,9,0x4000,120),b=RegisterHotKey(Handle,10,0x4000,121);keys=a&&b;if(!keys)MessageBox.Show("Hotkey unavailable: "+(!a?"F9 ":"")+(!b?"F10":"")+". Close the conflicting app and restart Kaju Recorder, or use the buttons.");};
   FormClosing+=(s,e)=>{if(worker!=null){e.Cancel=true;closing=true;StopClip();}else{UnregisterHotKey(Handle,9);UnregisterHotKey(Handle,10);}};
+  SetupUpdates();
   timer.Interval=500;timer.Tick+=(s,e)=>TickClip();
-  using(var graphics=CreateGraphics()){float scale=Math.Min(graphics.DpiX/96f,(Screen.PrimaryScreen.WorkingArea.Height-55)/586f);if(scale!=1)Scale(new SizeF(scale,scale));}
+  using(var graphics=CreateGraphics()){float scale=Math.Min(graphics.DpiX/96f,(Screen.PrimaryScreen.WorkingArea.Height-55)/630f);if(scale!=1)Scale(new SizeF(scale,scale));}
  }
  void Save(){try{File.WriteAllLines(config,new[]{dir,height.ToString(),fps.ToString(),game.Checked.ToString(),mic.Checked.ToString(),sounds.Checked.ToString()});}catch{info.Text="Settings could not be saved in the app folder.";}}
  void UpdateUI(){
@@ -260,6 +261,7 @@ class KajuRecorder:Form {
   else if(ms>20000){error="Capture did not start. Check your display and audio devices.";StopClip();}
  }
 }
+
 
 
 

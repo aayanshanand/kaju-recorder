@@ -69,3 +69,10 @@ MSVC x64 C++20, Windows SDK 10.0.26100 and .NET Framework 4.x.
 
 
 
+
+Updates
+Version 1.1.0 checks GitHub for a stable Windows ZIP at startup and daily
+while idle. Check for updates runs the same check manually. View update
+opens the GitHub release page. Nothing installs automatically. Close the
+recorder before replacing program files. Keep settings.txt and Recordings.
+The update request includes the app version, not clips or recording settings.

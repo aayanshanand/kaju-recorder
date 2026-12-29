@@ -21,3 +21,9 @@ Run Source/Build.cmd with the app closed. Requires Visual Studio C++ x64 build t
 ScreenRecorderLib 7.0.1 is included under its [MIT license](ScreenRecorderLib-LICENSE.txt). The site uses locally hosted fonts with their license files in docs/.
 
 Kaju Recorder is an independent project and is not affiliated with or endorsed by Riot Games.
+
+## Update checks
+
+Kaju Recorder 1.1.0 checks GitHub Releases when it opens and once a day while idle. The status bar also has a manual check. View update opens the official release page. No files are installed automatically. Version 1.0 users need to download the new ZIP once.
+
+The website counts downloads of the Windows ZIP across public releases. Its interactive demo renders a fictional practice range in the browser. Preview and download use local browser APIs without requesting access to the screen or microphone.
