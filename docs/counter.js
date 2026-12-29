@@ -18,6 +18,8 @@
    busy=true
    const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),15000)
    try{
+     // Preserve the last GitHub ZIP totals for retired releases, even during API cache refreshes.
+     const retired=new Map([[502622374,4],[502636067,1],[502656332,2]])
      let count=0,page=1,latest
      while(true){
        const url='https://api.github.com/repos/aayanshanand/kaju-recorder/releases?per_page=100&page='+page+'&refresh='+Math.floor(last/interval)
@@ -28,6 +30,7 @@
          if(release.draft)continue
          for(const asset of release.assets){
            if(asset.name!=='Kaju-Recorder.zip'||asset.state!=='uploaded')continue
+           retired.delete(release.id)
            count+=asset.download_count
            if(!release.prerelease&&!latest)latest={tag:release.tag_name,size:asset.size}
          }
@@ -35,6 +38,7 @@
        if(items.length<100)break
        page++
      }
+     for(const downloads of retired.values())count+=downloads
      if(!latest||!Number.isSafeInteger(count))throw Error()
      show(count,last,false)
      document.querySelector('#version').textContent=latest.tag.toUpperCase()
