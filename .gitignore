@@ -1,0 +1,9 @@
+settings.txt
+Recordings/
+*.mp4
+*.obj
+*.exp
+*.lib
+*.pdb
+*.exe
+KajuCapture.dll
