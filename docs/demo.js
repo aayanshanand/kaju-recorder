@@ -46,6 +46,7 @@ function explain() {
     mode.includes('45 fps')?'45 fps reduces the number of frames the app needs to encode.':'Higher resolutions can increase GPU load. Check a practice clip first.'
 }
 document.querySelectorAll('fieldset button').forEach(btn=>btn.onclick=()=>{
+  sampleClip.reset();document.querySelector("#sample").hidden=true
   btn.parentElement.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===btn))
   $('#status').textContent='Ready'
   $('#clock').textContent='00:00:00'
@@ -66,6 +67,7 @@ function record(active) {
   $('#status').classList.toggle('live',active)
   if(active){
     epoch=performance.now()
+    sampleClip.start(parseInt(selected('#resolution')),parseInt(selected('#fps')),()=>record(false))
     tick()
     timer=setInterval(tick,250)
     $('#message').textContent=settings()+' · Press F10 or Stop & save to finish the demo.'
@@ -73,7 +75,9 @@ function record(active) {
     clearInterval(timer)
     timer=null
     tick()
-    $('#message').textContent=settings()+' · Demo complete. No file was created.'
+    document.querySelector("#status").textContent="Saving"
+    document.querySelector("#message").textContent="Preparing your practice clip…"
+    sampleClip.stop()
   }
   play(active?0:1)
 }
@@ -87,3 +91,5 @@ document.addEventListener('keydown',e=>{
   e.preventDefault()
   record(e.key==='F9')
 })
+
+

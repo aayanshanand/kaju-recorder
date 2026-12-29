@@ -6,7 +6,7 @@
 <meta name="description" content="Record VALORANT with F9 and save local MP4 clips with F10. Free, portable Windows 11 recorder with game audio and GPU resizing.">
 <meta name="theme-color" content="#faf7ef"><link rel="icon" href="icon.png">
 <link rel="preload" href="head.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css"><script defer src="demo.js"></script>
+<link rel="stylesheet" href="style.css"><script defer src="sample.js"></script><script defer src="demo.js"></script><script defer src="counter.js"></script>
 </head>
 <body id="top">
 <svg style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -25,7 +25,8 @@
 <h1>Capture the<br><em>clutch.</em></h1>
 <p>Press <kbd>F9</kbd> to record your match. Hit <kbd>F10</kbd> to save an MP4 straight to your PC.</p>
 <div class="actions"><a class="button primary" href="https://github.com/aayanshanand/kaju-recorder/releases/latest/download/Kaju-Recorder.zip"><svg><use href="#win"/></svg> Download for Windows</a><a class="try" href="#demo"><b>▶</b> Try the demo</a></div>
-<div class="meta">FREE <span>/</span> WINDOWS 11 X64 <span>/</span> V1.0.0 <span>/</span> 926 KB ZIP</div>
+<div class="meta">FREE <span>/</span> WINDOWS 11 X64 <span>/</span> <span id="version">V1.1.0</span> <span>/</span> <span id="size">931 KB ZIP</span></div>
+<a id="downloads" href="https://github.com/aayanshanand/kaju-recorder/releases" title="Windows ZIP downloads across GitHub releases"><i></i><span>Checking GitHub downloads…</span></a>
 </div>
 <div class="art"><img src="raven.png" width="1310" height="1196" alt="A black raven in a gaming headset with an orange scarf" fetchpriority="high">
 <div class="stamp" aria-hidden="true"><i></i> REC <span>00:00:00</span><div class="levels"></div></div></div>
@@ -34,8 +35,9 @@
 <section id="demo"><div class="wrap grid">
 <div><div class="eyebrow"><i></i> INTERACTIVE DEMO</div>
 <h2>Test the <br>controls<span>.</span></h2>
-<p>Pick a preset and try the hotkeys or buttons. This demo plays the app’s sound cues and runs a timer. Your screen and mic stay private.</p>
+<p>Start a practice run, then stop to preview and download your clip. The browser draws a sample range for up to 30 seconds. It never uses your screen or mic.</p>
 <button id="sound" aria-pressed="true">Sound cues · On</button>
+<div id="sample" hidden><canvas id="range" aria-label="Animated practice range"></canvas><video id="player" controls playsinline muted hidden></video><div class="clipbar"><span id="clipinfo"></span><a id="saveclip" hidden download><svg><use href="#down"/></svg> Download clip</a></div></div>
 </div>
 <div class="sim">
 <div class="readout"><strong id="status" aria-live="polite">Ready</strong><output id="clock" aria-live="off">00:00:00</output></div>
@@ -52,6 +54,8 @@
 </div></section>
 <section id="faq" class="wrap grid"><div><div class="eyebrow"><i></i> FAQ</div><h2>Good to know<span>.</span></h2></div>
 <div>
+<details><summary>What does the demo download?</summary><p>A silent animation created on your device. Your browser chooses WebM or MP4 and may capture fewer frames than requested. Only the Windows app records gameplay.</p></details>
+<details><summary>How do I get updates?</summary><p>Starting with 1.1.0, Kaju Recorder checks GitHub at launch and daily while idle. Click View update to open the release. Version 1.0 users need to download the new ZIP once.</p></details>
 <details><summary>Can I play in exclusive fullscreen?</summary><p>Yes, there’s an optional Fullscreen switch for 1920 × 1080 gameplay. It records the display at 720p60 while the game has focus. Overlays and notifications can appear. Alt+Tab ends capture. This mode resets each launch and has only been tested with simulated frames.</p></details>
 <details><summary>Will I get a constant 60 fps?</summary><p>60 fps is a target. Game load, drivers and hardware affect recording and gameplay. Start with 720p60. If gameplay slows down, try 720p45 in window capture mode.</p></details>
 <details><summary>Can I record game audio without my mic?</summary><p>Leave Game audio on and Microphone off. Window capture also lets you mix both sources. Voice chat handled by a separate process may be missing.</p></details>
@@ -61,4 +65,5 @@
 </main>
 <footer><div class="wrap"><a href="#top" class="brand"><img src="icon.png" alt="" width="34" height="34">Kaju Recorder</a><p>Independent project. Not affiliated with Riot Games.</p><a href="https://github.com/aayanshanand/kaju-recorder/issues">Report an issue ↗</a></div></footer>
 </body></html>
+
 
