@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kaju Recorder — VALORANT clips for Windows</title>
+<meta name="description" content="Record VALORANT with F9 and save local MP4 clips with F10. Free, portable Windows 11 recorder with game audio and GPU resizing.">
+<meta name="theme-color" content="#faf7ef"><link rel="icon" href="icon.png">
+<link rel="preload" href="head.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css"><script defer src="demo.js"></script>
+</head>
+<body id="top">
+<svg style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<symbol id="down" viewBox="0 0 24 24"><path d="M12 2v13m-6-6 6 6 6-6M3 15v6h18v-6"/></symbol>
+<symbol id="win" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M1 3.7 10.4 2.4v8.8H1zm11-1.5L23 .7v10.5H12zM1 12.8h9.4v8.8L1 20.3zm11 0h11v10.5l-11-1.5z"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></symbol>
+</svg>
+<header><nav class="wrap"><a href="#top" class="brand"><img src="icon.png" width="42" height="42" alt="">Kaju Recorder</a>
+<div id="links"><a href="#demo">Try it</a><a href="#setup">Setup</a><a href="#faq">FAQ</a><a href="https://github.com/aayanshanand/kaju-recorder">GitHub <svg><use href="#arrow"/></svg></a></div>
+<a class="button small" href="https://github.com/aayanshanand/kaju-recorder/releases/latest/download/Kaju-Recorder.zip">Download <svg><use href="#down"/></svg></a>
+<button id="menu" aria-controls="links" aria-expanded="false" aria-label="Toggle navigation">☰</button></nav></header>
+<main>
+<section class="hero wrap">
+<div class="pitch">
+<div class="eyebrow"><i></i> VALORANT RECORDER</div>
+<h1>Capture the<br><em>clutch.</em></h1>
+<p>Press <kbd>F9</kbd> to record your match. Hit <kbd>F10</kbd> to save an MP4 straight to your PC.</p>
+<div class="actions"><a class="button primary" href="https://github.com/aayanshanand/kaju-recorder/releases/latest/download/Kaju-Recorder.zip"><svg><use href="#win"/></svg> Download for Windows</a><a class="try" href="#demo"><b>▶</b> Try the demo</a></div>
+<div class="meta">FREE <span>/</span> WINDOWS 11 X64 <span>/</span> V1.0.0 <span>/</span> 926 KB ZIP</div>
+</div>
+<div class="art"><img src="raven.png" width="1310" height="1196" alt="A black raven in a gaming headset with an orange scarf" fetchpriority="high">
+<div class="stamp" aria-hidden="true"><i></i> REC <span>00:00:00</span><div class="levels"></div></div></div>
+</section>
+<div class="strip"><div class="wrap"><span>GPU RESIZING</span><b>✦</b><span>UP TO 1080P</span><b>✦</b><span>45 / 60 FPS</span><b>✦</b><span>GAME AUDIO</span><b>✦</b><span>LOCAL MP4</span></div></div>
+<section id="demo"><div class="wrap grid">
+<div><div class="eyebrow"><i></i> INTERACTIVE DEMO</div>
+<h2>Test the <br>controls<span>.</span></h2>
+<p>Pick a preset and try the hotkeys or buttons. This demo plays the app’s sound cues and runs a timer. Your screen and mic stay private.</p>
+<button id="sound" aria-pressed="true">Sound cues · On</button>
+</div>
+<div class="sim">
+<div class="readout"><strong id="status" aria-live="polite">Ready</strong><output id="clock" aria-live="off">00:00:00</output></div>
+<div class="presets"><fieldset id="resolution"><legend>Resolution</legend><button aria-pressed="true">720p</button><button aria-pressed="false">900p</button><button aria-pressed="false">1080p</button></fieldset>
+<fieldset id="fps"><legend>Frame rate</legend><button aria-pressed="true">60 fps</button><button aria-pressed="false">45 fps</button></fieldset></div>
+<div class="keys"><button id="start">● &nbsp; Start <kbd>F9</kbd></button><button id="stop" disabled>■ &nbsp; Stop &amp; save <kbd>F10</kbd></button></div>
+<div id="message" aria-live="polite"></div>
+</div></div></section>
+<section id="setup" class="wrap"><div class="eyebrow"><i></i> QUICK SETUP</div><h2>From ZIP to clip<span>.</span></h2>
+<div class="steps">
+<article><small>01 / DOWNLOAD</small><h3>Extract the folder</h3><p>Get the <a href="https://github.com/aayanshanand/kaju-recorder/releases/latest/download/Kaju-Recorder.zip">Windows ZIP</a> and extract all files. Keep both DLLs beside Kaju Recorder.exe. This release is unsigned.</p></article>
+<article><small>02 / CONFIGURE</small><h3>Choose your preset</h3><p>For GPU resizing, play at 1920 × 1080 and choose 720p at 60 fps with the mic off. Select a folder for your recordings.</p></article>
+<article><small>03 / RECORD</small><h3>Start with a practice clip</h3><p>Open VALORANT. Press F9 to start and F10 to finish. Once you see Saved, use Play last clip to check your video and audio.</p></article>
+</div></section>
+<section id="faq" class="wrap grid"><div><div class="eyebrow"><i></i> FAQ</div><h2>Good to know<span>.</span></h2></div>
+<div>
+<details><summary>Can I play in exclusive fullscreen?</summary><p>Yes, there’s an optional Fullscreen switch for 1920 × 1080 gameplay. It records the display at 720p60 while the game has focus. Overlays and notifications can appear. Alt+Tab ends capture. This mode resets each launch and has only been tested with simulated frames.</p></details>
+<details><summary>Will I get a constant 60 fps?</summary><p>60 fps is a target. Game load, drivers and hardware affect recording and gameplay. Start with 720p60. If gameplay slows down, try 720p45 in window capture mode.</p></details>
+<details><summary>Can I record game audio without my mic?</summary><p>Leave Game audio on and Microphone off. Window capture also lets you mix both sources. Voice chat handled by a separate process may be missing.</p></details>
+<details><summary>Where are my recordings saved?</summary><p>Clips stay on your PC. By default they go in the Recordings folder beside the app. Use Change to pick a different folder or Open to view it.</p></details>
+<details><summary>How can I verify the download?</summary><p>Windows may show a warning for this unsigned app. Review the <a href="https://github.com/aayanshanand/kaju-recorder/releases/latest">latest release</a> and compare the ZIP’s SHA-256 checksum with the one published there before running it.</p></details>
+</div></section>
+</main>
+<footer><div class="wrap"><a href="#top" class="brand"><img src="icon.png" alt="" width="34" height="34">Kaju Recorder</a><p>Independent project. Not affiliated with Riot Games.</p><a href="https://github.com/aayanshanand/kaju-recorder/issues">Report an issue ↗</a></div></footer>
+</body></html>
+
