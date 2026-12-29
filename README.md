@@ -24,6 +24,6 @@ Kaju Recorder is an independent project and is not affiliated with or endorsed b
 
 ## Update checks
 
-Kaju Recorder 1.1.0 checks GitHub Releases when it opens and once a day while idle. The status bar also has a manual check. View update opens the official release page. No files are installed automatically. Version 1.0 users need to download the new ZIP once.
+Kaju Recorder 1.2.0 checks for stable releases at startup and daily while idle. Click Update now to download, verify and install the release. The app restarts automatically. Settings and recordings stay in place. Versions 1.0 and 1.1 need one manual upgrade. Close the app and extract the Windows ZIP over the existing program folder.
 
 The website counts downloads of the Windows ZIP across public releases. Its interactive demo renders a fictional practice range in the browser. Preview and download use local browser APIs without requesting access to the screen or microphone.

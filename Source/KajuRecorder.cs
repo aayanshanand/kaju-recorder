@@ -20,6 +20,8 @@ partial class KajuRecorder:Form {
  [DllImport("user32.dll")] static extern bool SetProcessDPIAware();
  [STAThread] static int Main(string[] args){
   SetProcessDPIAware();
+  if(args.Length>0 && args[0]=="--finish-update")return Package.Finish(args);
+  if(args.Length>0 && args[0]=="--updated")Package.AfterRestart(args);
   if(args.Length>0 && args[0]=="worker"){
    try{return Record(args);}catch(Exception e){Console.WriteLine("ERROR "+e.Message);return 1;}
   }
@@ -194,13 +196,14 @@ partial class KajuRecorder:Form {
    UpdateUI();
   };
   Shown+=(s,e)=>{bool a=RegisterHotKey(Handle,9,0x4000,120),b=RegisterHotKey(Handle,10,0x4000,121);keys=a&&b;if(!keys)MessageBox.Show("Hotkey unavailable: "+(!a?"F9 ":"")+(!b?"F10":"")+". Close the conflicting app and restart Kaju Recorder, or use the buttons.");};
-  FormClosing+=(s,e)=>{if(worker!=null){e.Cancel=true;closing=true;StopClip();}else{UnregisterHotKey(Handle,9);UnregisterHotKey(Handle,10);}};
+  FormClosing+=(s,e)=>{if(updating&&!handedOff){e.Cancel=true;return;}if(worker!=null){e.Cancel=true;closing=true;StopClip();}else{UnregisterHotKey(Handle,9);UnregisterHotKey(Handle,10);}};
   SetupUpdates();
   timer.Interval=500;timer.Tick+=(s,e)=>TickClip();
   using(var graphics=CreateGraphics()){float scale=Math.Min(graphics.DpiX/96f,(Screen.PrimaryScreen.WorkingArea.Height-55)/630f);if(scale!=1)Scale(new SizeF(scale,scale));}
  }
  void Save(){try{File.WriteAllLines(config,new[]{dir,height.ToString(),fps.ToString(),game.Checked.ToString(),mic.Checked.ToString(),sounds.Checked.ToString()});}catch{info.Text="Settings could not be saved in the app folder.";}}
  void UpdateUI(){
+  UpdateButtonState();
   foreach(Button b in new[]{sizes[0],sizes[1],sizes[2],rates[0],rates[1]}){
    bool active=b.Text==height+"p"||b.Text==fps+" fps";((Chip)b).active=active;b.Invalidate();b.Enabled=worker==null&&!fullscreen.Checked;
   }
@@ -213,7 +216,7 @@ partial class KajuRecorder:Form {
  void StartButton(){
   if(waiting){CancelWait();return;}
   if(!fullscreen.Checked){StartClip();return;}
-  waiting=true;watch.Restart();timer.Start();state.Text="WAITING";
+  waiting=true;UpdateButtonState();watch.Restart();timer.Start();state.Text="WAITING";
   info.Text="Switch to fullscreen Valorant within 15 seconds.";
   start.Text="Cancel";fullscreen.Enabled=false;
  }
@@ -223,6 +226,7 @@ partial class KajuRecorder:Form {
   info.Text="Press F9 in fullscreen Valorant.";counter.Text="";UpdateUI();
  }
  void StartClip(){
+  if(updating)return;
   CancelWait();
   if(worker!=null)return;
   try{
@@ -261,6 +265,7 @@ partial class KajuRecorder:Form {
   else if(ms>20000){error="Capture did not start. Check your display and audio devices.";StopClip();}
  }
 }
+
 
 
 
