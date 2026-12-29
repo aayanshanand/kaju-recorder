@@ -12,7 +12,7 @@ A portable VALORANT recorder for Windows 11 x64. Save H.264 MP4 clips locally wi
 
 Window mode captures only the game window. Optional Fullscreen mode captures the display while the game fills it and has focus. Notifications, overlays and brief transitions can appear. Switching away ends the clip.
 
-For GPU resizing use a 1920 × 1080 source, 720p at 60 fps and microphone off. Actual frame rates vary. The optional fullscreen path has been tested with synthetic frames. Live match performance is unverified.
+For GPU resizing, choose 720p at 60 fps with the microphone off. The full game frame scales to 16:9. Choose your resolution before starting a clip. After a display mode change, press F9 again. Actual frame rates vary. The optional fullscreen path has been tested with synthetic frames. Live match performance is unverified.
 
 ## Build
 

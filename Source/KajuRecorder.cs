@@ -86,7 +86,7 @@ partial class KajuRecorder:Form {
   thread.SetApartmentState(ApartmentState.MTA);thread.Start();thread.Join();
   if(result>0){Console.WriteLine("DONE");return 0;}
   if(exclusive){
-   Console.WriteLine("ERROR "+(result==-3?"Use 1920 x 1080 Fullscreen, focus Valorant and press F9.":"Fullscreen capture could not start. Try the window-only mode. Stage "+phase+" (0x"+result.ToString("X8")+")."));return 1;
+   Console.WriteLine("ERROR "+(result==-3?"Focus Valorant so it fills the display, then press F9. For a smaller window, turn off Fullscreen.":"Fullscreen capture could not start. Try the window-only mode. Stage "+phase+" (0x"+result.ToString("X8")+")."));return 1;
   }
   if((result==-2||phase<=5)&&!stop.WaitOne(0)&&Owned(hwnd,id)&&!IsIconic(hwnd)){
    
@@ -172,7 +172,7 @@ partial class KajuRecorder:Form {
   elapsed=L("00:00:00",333,15,215,61,27,Color.White,true);elapsed.Parent=hero;elapsed.TextAlign=ContentAlignment.MiddleRight;elapsed.Font=new Font("Segoe UI",24,FontStyle.Bold);
   L("RESOLUTION",26,196,240,22,9,soft,true);L("FRAME RATE",379,196,180,22,9,soft,true);
   int i=0;foreach(int h in new[]{720,900,1080}){int n=h;sizes[i]=B(n+"p",25+i*110,224,103,44,()=>{height=n;UpdateUI();});tips.SetToolTip(sizes[i],(n*16/9)+" x "+n+(n==720?"  •  Lowest load":""));i++;}
-  i=0;foreach(int f in new[]{60,45}){int n=f;rates[i]=B(n+" fps",378+i*111,224,104,44,()=>{fps=n;UpdateUI();});tips.SetToolTip(rates[i],f==60?"GPU resize for 1080p to 720p with the microphone off.":"Lower load for demanding matches.");i++;}
+  i=0;foreach(int f in new[]{60,45}){int n=f;rates[i]=B(n+" fps",378+i*111,224,104,44,()=>{fps=n;UpdateUI();});tips.SetToolTip(rates[i],f==60?"GPU resize to 720p with the microphone off.":"Lower load for demanding matches.");i++;}
   L("AUDIO",26,283,160,22,9,soft,true);
   game=C("Game audio",25,184);mic=C("Microphone",217,184);sounds=C("Sound cues",409,184);game.Checked=sounds.Checked=true;
   tips.SetToolTip(game,"Capture just the Valorant process");tips.SetToolTip(mic,"Use the standard capture path and mix the default mic into the clip");tips.SetToolTip(sounds,"Play a sound when recording begins and another after saving");
@@ -188,7 +188,7 @@ partial class KajuRecorder:Form {
   UpdateUI();game.CheckedChanged+=(s,e)=>Save();mic.CheckedChanged+=(s,e)=>Save();sounds.CheckedChanged+=(s,e)=>Save();
   fullscreen.CheckedChanged+=(s,e)=>{
    if(fullscreen.Checked){
-    if(MessageBox.Show(this,"This mode captures the display while Valorant fills it. Notifications and overlays can appear. Switching away stops recording.\n\nUse 1920 x 1080 in Valorant. Kaju Recorder will use 720p60 with the microphone off. Press F9 inside the game.\n\nEnable for this session?","Fullscreen capture",MessageBoxButtons.YesNo,MessageBoxIcon.Information,MessageBoxDefaultButton.Button2)!=DialogResult.Yes){fullscreen.Checked=false;return;}
+    if(MessageBox.Show(this,"This mode captures the display while Valorant fills it. Notifications and overlays can appear. Switching away stops recording.\n\nUse your preferred game resolution. The full picture scales to 720p60 with the microphone off. Press F9 inside the game.\n\nEnable for this session?","Fullscreen capture",MessageBoxButtons.YesNo,MessageBoxIcon.Information,MessageBoxDefaultButton.Button2)!=DialogResult.Yes){fullscreen.Checked=false;return;}
     height=720;fps=60;mic.Checked=false;
    }
    sourceTitle.Text=fullscreen.Checked?"FULLSCREEN DISPLAY":"VALORANT WINDOW";
@@ -236,7 +236,7 @@ partial class KajuRecorder:Form {
    using(var test=new FileStream(file+".tmp",FileMode.CreateNew,FileAccess.Write,FileShare.None,4096,FileOptions.DeleteOnClose)){}
    error=null;announced=finished=stopping=false;frames=lastFrame=0;lastTime=0;
    var p=new Process{StartInfo=new ProcessStartInfo(Application.ExecutablePath,"worker "+height+" "+fps+" "+pid+" "+(mic.Checked?1:0)+" \""+file+"\" "+(game.Checked?1:0)+(fullscreen.Checked?" fullscreen":"")){UseShellExecute=false,CreateNoWindow=true,RedirectStandardInput=true,RedirectStandardOutput=true,StandardOutputEncoding=System.Text.Encoding.UTF8}};
-   p.OutputDataReceived+=(s,e)=>{string line=e.Data;if(line!=null)BeginInvoke((Action)(()=>{if(worker!=p)return;if(line=="DIRECT"){profile.Text="1080p to 720p   /   60 fps   /   GPU resize";}else if(line.StartsWith("N ")){int.TryParse(line.Substring(2),out frames);if(frames>0&&!announced&&!stopping){announced=true;watch.Restart();Cue(startedCue);}}else if(line.StartsWith("ERROR "))error=line.Substring(6);else if(line=="DONE")finished=true;}));};
+   p.OutputDataReceived+=(s,e)=>{string line=e.Data;if(line!=null)BeginInvoke((Action)(()=>{if(worker!=p)return;if(line=="DIRECT"){profile.Text="720p   /   60 fps   /   GPU resize";}else if(line.StartsWith("N ")){int.TryParse(line.Substring(2),out frames);if(frames>0&&!announced&&!stopping){announced=true;watch.Restart();Cue(startedCue);}}else if(line.StartsWith("ERROR "))error=line.Substring(6);else if(line=="DONE")finished=true;}));};
    p.Start();worker=p;p.BeginOutputReadLine();watch.Restart();timer.Start();UpdateUI();elapsed.Text="00:00:00";state.Text="STARTING";info.Text=fullscreen.Checked?"Fullscreen display. F10 or switching away saves the clip.":"Valorant window only. F10 or minimizing the game saves the clip.";counter.Text="";
   }catch(Exception e){MessageBox.Show(e.Message,"Kaju Recorder");}
  }

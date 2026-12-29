@@ -2,6 +2,7 @@
 struct Fullscreen {
  HWND window; DWORD pid; HMONITOR monitor;
  Ptr<IDXGIOutputDuplication> dup;
+ DXGI_OUTDUPL_DESC surface{};
  LARGE_INTEGER freq{},armed{};
  bool active() const {
   DWORD owner=0;GetWindowThreadProcessId(window,&owner);
@@ -9,7 +10,7 @@ struct Fullscreen {
   RECT r{};MONITORINFO mi{sizeof mi};POINT p{};
   if(!GetMonitorInfoW(monitor,&mi)||!GetClientRect(window,&r)||!ClientToScreen(window,&p))return false;
   OffsetRect(&r,p.x,p.y);
-  return EqualRect(&r,&mi.rcMonitor)&&r.right-r.left==1920&&r.bottom-r.top==1080;
+  return !IsRectEmpty(&r)&&EqualRect(&r,&mi.rcMonitor);
  }
  Fullscreen(HWND w,DWORD id):window(w),pid(id),monitor(MonitorFromWindow(w,MONITOR_DEFAULTTONULL)){}
  void start(GPU& gpu){
@@ -20,6 +21,8 @@ struct Fullscreen {
    DXGI_OUTPUT_DESC desc{};HR(output->GetDesc(&desc));
    if(desc.Monitor!=monitor)continue;
    HR(output.as<IDXGIOutput1>()->DuplicateOutput(gpu.dev.get(),dup.put()));
+   dup->GetDesc(&surface);
+   gpu.configure(surface.ModeDesc.Width,surface.ModeDesc.Height);
    QueryPerformanceFrequency(&freq);QueryPerformanceCounter(&armed);
    return;
   }
@@ -38,7 +41,8 @@ struct Fullscreen {
   at=(long long)(info.LastPresentTime.QuadPart*(10000000.0/freq.QuadPart));
   if(at+30000<due)return 0;
   auto tex=res.as<ID3D11Texture2D>();D3D11_TEXTURE2D_DESC desc{};tex->GetDesc(&desc);
-  if(desc.Width!=1920||desc.Height!=1080||desc.Format!=DXGI_FORMAT_B8G8R8A8_UNORM)return -1;
+  if(desc.Width!=surface.ModeDesc.Width||desc.Height!=surface.ModeDesc.Height||
+     desc.Format!=DXGI_FORMAT_B8G8R8A8_UNORM)return -1;
   sample=gpu.convertTexture(tex);
   return active()?1:-1;
  }

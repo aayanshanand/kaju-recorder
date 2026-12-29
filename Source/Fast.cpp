@@ -61,11 +61,18 @@ struct GPU {
   Ptr<IMFAttributes> bind;HR(MFCreateAttributes(bind.put(),1));HR(bind->SetUINT32(MF_SA_D3D11_BINDFLAGS,D3D11_BIND_RENDER_TARGET));
   HR(allocator->InitializeSampleAllocatorEx(6,16,bind.get(),video(false).get()));
   vd=dev.as<ID3D11VideoDevice>();vc=ctx.as<ID3D11VideoContext>();
+ }
+ void configure(UINT width,UINT height){
+  if(!width||!height)throw hresult_invalid_argument();
   D3D11_VIDEO_PROCESSOR_CONTENT_DESC d{};
-  d.InputFrameFormat=D3D11_VIDEO_FRAME_FORMAT_PROGRESSIVE;d.InputWidth=1920;d.InputHeight=1080;
+  d.InputFrameFormat=D3D11_VIDEO_FRAME_FORMAT_PROGRESSIVE;d.InputWidth=width;d.InputHeight=height;
   d.OutputWidth=1280;d.OutputHeight=720;d.InputFrameRate=d.OutputFrameRate={60,1};d.Usage=D3D11_VIDEO_USAGE_OPTIMAL_SPEED;
   HR(vd->CreateVideoProcessorEnumerator(&d,en.put()));HR(vd->CreateVideoProcessor(en.get(),0,vp.put()));
   vc->VideoProcessorSetStreamAutoProcessingMode(vp.get(),0,FALSE);
+  // Map the entire game frame to the output, including stretched fullscreen modes.
+  RECT source{0,0,LONG(width),LONG(height)},dest{0,0,LONG(d.OutputWidth),LONG(d.OutputHeight)};
+  vc->VideoProcessorSetStreamSourceRect(vp.get(),0,TRUE,&source);
+  vc->VideoProcessorSetStreamDestRect(vp.get(),0,TRUE,&dest);
   vc->VideoProcessorSetStreamFrameFormat(vp.get(),0,D3D11_VIDEO_FRAME_FORMAT_PROGRESSIVE);
   D3D11_VIDEO_PROCESSOR_COLOR_SPACE rgb{},yuv{};yuv.YCbCr_Matrix=1;yuv.Nominal_Range=1;
   vc->VideoProcessorSetStreamColorSpace(vp.get(),0,&rgb);
@@ -105,15 +112,16 @@ static int run(HWND w,DWORD pid,LPCWSTR file,int audio,int mode,Progress progres
  phase=1;
  Fullscreen full(w,pid);
  if(mode&&!full.active())return -3;
- GraphicsCaptureItem item{nullptr};SizeInt32 size{1920,1080};
+ GraphicsCaptureItem item{nullptr};SizeInt32 size{};
  if(!mode){
  HR(get_activation_factory<GraphicsCaptureItem,IGraphicsCaptureItemInterop>()->CreateForWindow(w,guid_of<GraphicsCaptureItem>(),put_abi(item)));
- size=item.Size();if(size.Width!=1920||size.Height!=1080)return -2;
+ size=item.Size();if(size.Width<=0||size.Height<=0)return -2;
  }
  phase=2;GPU gpu(mode?full.monitor:nullptr);
  Direct3D11CaptureFramePool pool{nullptr};GraphicsCaptureSession session{nullptr};
  winrt::event_token token{};auto ev=make_shared<winrt::handle>(CreateEvent(nullptr,FALSE,FALSE,nullptr));
  if(mode){full.start(gpu);}else{
+ gpu.configure(size.Width,size.Height);
  pool=Direct3D11CaptureFramePool::CreateFreeThreaded(gpu.device,DirectXPixelFormat::B8G8R8A8UIntNormalized,3,size);
  session=pool.CreateCaptureSession(item);session.IsCursorCaptureEnabled(false);
  if(auto pacing=session.try_as<IGraphicsCaptureSession5>()){try{pacing.MinUpdateInterval(TimeSpan{0});}catch(hresult_error const&){}}
@@ -157,7 +165,7 @@ static int run(HWND w,DWORD pid,LPCWSTR file,int audio,int mode,Progress progres
    continue;
   }
   if(frame){
-  auto sz=frame.ContentSize();if(sz.Width!=1920||sz.Height!=1080)break;
+  auto sz=frame.ContentSize();if(sz.Width!=size.Width||sz.Height!=size.Height)break;
   at=frame.SystemRelativeTime().count();
   }
   if(!base)base=at;

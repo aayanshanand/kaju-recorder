@@ -42,7 +42,7 @@ function settings() {
 }
 function explain() {
   const mode=settings()
-  $('#message').textContent=mode==='720p at 60 fps'?'GPU resize is available with a 1080p source and the mic off.':
+  $('#message').textContent=mode==='720p at 60 fps'?'GPU resize detects your game resolution with the mic off.':
     mode.includes('45 fps')?'45 fps reduces the number of frames the app needs to encode.':'Higher resolutions can increase GPU load. Check a practice clip first.'
 }
 let clip=null, running=false, stopLimit, saveTimeout
