@@ -27,6 +27,11 @@ using ::Windows::Graphics::DirectX::Direct3D11::IDirect3DDxgiInterfaceAccess;
 using namespace std;
 #define HR(...) winrt::check_hresult(__VA_ARGS__)
 template<class T>using Ptr=winrt::com_ptr<T>;
+// Each recording worker owns one capture session.
+static thread_local int outW,outH,rate;
+static thread_local long long interval,tolerance;
+typedef int (__stdcall *Consume)(const BYTE*,int);
+static thread_local Consume consume;
 Ptr<IMFMediaType> video(bool compressed);
 struct GPU {
  Ptr<IMFVideoSampleAllocatorEx> allocator;
@@ -66,7 +71,7 @@ struct GPU {
   if(!width||!height)throw hresult_invalid_argument();
   D3D11_VIDEO_PROCESSOR_CONTENT_DESC d{};
   d.InputFrameFormat=D3D11_VIDEO_FRAME_FORMAT_PROGRESSIVE;d.InputWidth=width;d.InputHeight=height;
-  d.OutputWidth=1280;d.OutputHeight=720;d.InputFrameRate=d.OutputFrameRate={60,1};d.Usage=D3D11_VIDEO_USAGE_OPTIMAL_SPEED;
+  d.OutputWidth=outW;d.OutputHeight=outH;d.InputFrameRate=d.OutputFrameRate={UINT(rate),1};d.Usage=D3D11_VIDEO_USAGE_OPTIMAL_SPEED;
   HR(vd->CreateVideoProcessorEnumerator(&d,en.put()));HR(vd->CreateVideoProcessor(en.get(),0,vp.put()));
   vc->VideoProcessorSetStreamAutoProcessingMode(vp.get(),0,FALSE);
   // Map the entire game frame to the output, including stretched fullscreen modes.
@@ -94,16 +99,16 @@ struct GPU {
   Ptr<ID3D11VideoProcessorOutputView> out;HR(vd->CreateVideoProcessorOutputView(dst.get(),en.get(),&o,out.put()));
   D3D11_VIDEO_PROCESSOR_STREAM stream{};stream.Enable=TRUE;stream.pInputSurface=in.get();
   HR(vc->VideoProcessorBlt(vp.get(),out.get(),0,1,&stream));
-  HR(buf->SetCurrentLength(1280*720*3/2));return sample;
+  HR(buf->SetCurrentLength(outW*outH*3/2));return sample;
  }
 };
 Ptr<IMFMediaType> video(bool compressed){
  Ptr<IMFMediaType> t;HR(MFCreateMediaType(t.put()));
  HR(t->SetGUID(MF_MT_MAJOR_TYPE,MFMediaType_Video));HR(t->SetGUID(MF_MT_SUBTYPE,compressed?MFVideoFormat_H264:MFVideoFormat_NV12));
- HR(MFSetAttributeSize(t.get(),MF_MT_FRAME_SIZE,1280,720));HR(MFSetAttributeRatio(t.get(),MF_MT_FRAME_RATE,60,1));
+ HR(MFSetAttributeSize(t.get(),MF_MT_FRAME_SIZE,outW,outH));HR(MFSetAttributeRatio(t.get(),MF_MT_FRAME_RATE,rate,1));
  HR(MFSetAttributeRatio(t.get(),MF_MT_PIXEL_ASPECT_RATIO,1,1));HR(t->SetUINT32(MF_MT_INTERLACE_MODE,MFVideoInterlace_Progressive));
  HR(t->SetUINT32(MF_MT_YUV_MATRIX,MFVideoTransferMatrix_BT709));
- if(compressed)HR(t->SetUINT32(MF_MT_AVG_BITRATE,8000000));return t;
+ if(compressed)HR(t->SetUINT32(MF_MT_AVG_BITRATE,UINT(clamp(8LL*outW*outH*rate/55,1000000LL,60000000LL))));return t;
 }
 #include "Sound.h"
 #include "Fullscreen.h"
@@ -131,10 +136,12 @@ static int run(HWND w,DWORD pid,LPCWSTR file,int audio,int mode,Progress progres
  }
  phase=3;Ptr<IMFAttributes> a;HR(MFCreateAttributes(a.put(),4));
  HR(a->SetUINT32(MF_READWRITE_ENABLE_HARDWARE_TRANSFORMS,TRUE));HR(a->SetUnknown(MF_SINK_WRITER_D3D_MANAGER,gpu.mgr.get()));
- Ptr<IMFSinkWriter> writer;HR(MFCreateSinkWriterFromURL(file,nullptr,a.get(),writer.put()));
- DWORD vid;HR(writer->AddStream(video(true).get(),&vid));HR(writer->SetInputMediaType(vid,video(false).get(),nullptr));
+ Ptr<IMFSinkWriter> writer;DWORD vid=0;if(!consume||audio)HR(MFCreateSinkWriterFromURL(file,nullptr,a.get(),writer.put()));
+ if(!consume){HR(writer->AddStream(video(true).get(),&vid));HR(writer->SetInputMediaType(vid,video(false).get(),nullptr));}
  phase=4;Sound sound(writer.get(),pid,audio);
- phase=5;HR(writer->BeginWriting());if(session)session.StartCapture();
+ phase=5;if(writer)HR(writer->BeginWriting());
+ vector<BYTE> pixels;
+ if(consume)pixels.resize(outW*outH*3/2);if(session)session.StartCapture();
  int count=0;long long base=0,last=0,due=0,lastTick=0;Ptr<IMFSample> prev;
  ULONGLONG tick=GetTickCount64(),initial=tick;
  for(;;){
@@ -159,7 +166,7 @@ static int run(HWND w,DWORD pid,LPCWSTR file,int audio,int mode,Progress progres
    }else if(!prev&&count){
     LARGE_INTEGER q,f;QueryPerformanceCounter(&q);QueryPerformanceFrequency(&f);
     auto t=(long long)(q.QuadPart*(10000000.0/f.QuadPart));
-    if(t-lastTick>1500000){HR(writer->SendStreamTick(vid,t-base));lastTick=t;}
+    if(t-lastTick>1500000){if(!consume)HR(writer->SendStreamTick(vid,t-base));lastTick=t;}
     sound.pump(base);
    }
    continue;
@@ -169,19 +176,30 @@ static int run(HWND w,DWORD pid,LPCWSTR file,int audio,int mode,Progress progres
   at=frame.SystemRelativeTime().count();
   }
   if(!base)base=at;
-  if(at<last||at+30000<due)continue;
-  due=max(due+166667,at+136667);
+  if(at<last||at+tolerance<due)continue;
+  // Keep the sampling clock independent of refresh rate. Skip missed slots.
+  if(!due)due=at;
+  due+=((at+tolerance-due)/interval+1)*interval;
   phase=6;if(frame){sample=gpu.convert(frame);frame.Close();}
+  if(consume){
+   Ptr<IMFMediaBuffer> buf;HR(sample->GetBufferByIndex(0,buf.put()));
+   HR(buf.as<IMF2DBuffer>()->ContiguousCopyTo(pixels.data(),DWORD(pixels.size())));
+   if(!consume(pixels.data(),int(pixels.size())))throw hresult_error(E_FAIL);
+   last=lastTick=at;++count;sound.pump(base);continue;
+  }
   if(prev){phase=7;HR(prev->SetSampleDuration(at-last));HR(writer->WriteSample(vid,prev.get()));}
   HR(sample->SetSampleTime(at-base));prev=sample;last=at;++count;
   phase=8;sound.pump(base);
  }
  if(pool){pool.FrameArrived(token);session.Close();pool.Close();}
- phase=9;if(prev){HR(prev->SetSampleDuration(166667));HR(writer->WriteSample(vid,prev.get()));sound.finish(last-base+166667);}
+ phase=9;if(prev){HR(prev->SetSampleDuration(interval));HR(writer->WriteSample(vid,prev.get()));sound.finish(last-base+interval);}
  else if(count){sound.finish(max(last,lastTick)-base);}
- HR(writer->Finalize());return count;
+ if(writer)HR(writer->Finalize());return count;
 }
-extern "C" __declspec(dllexport) int __stdcall Capture(HWND w,DWORD pid,LPCWSTR path,int audio,int mode,Progress progress,int* phase){
+extern "C" __declspec(dllexport) int __stdcall CaptureV2(HWND w,DWORD pid,LPCWSTR path,int audio,int mode,Progress progress,int* phase,int width,int height,int fps,Consume sink){
+ if(width<160||height<120||width>4096||height>4096||(width|height)&1||fps<1||fps>240)return E_INVALIDARG;
+ outW=width;outH=height;rate=fps;consume=sink;
+ interval=(10000000LL+fps/2)/fps;tolerance=min(30000LL,interval/5);
  HRESULT co=RoInitialize(RO_INIT_MULTITHREADED);if(FAILED(co))return co;
  HRESULT hr=MFStartup(MF_VERSION);if(FAILED(hr)){RoUninitialize();return hr;}
  int result;try{result=run(w,pid,path,audio,mode,progress,*phase);}catch(...){result=to_hresult();}

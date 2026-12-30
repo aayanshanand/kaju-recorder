@@ -14,8 +14,7 @@ This optional mode uses DXGI display duplication on the game monitor. It
 requires the Valorant window to fill that monitor and be in focus. It checks
 focus when acquiring frames and stops on focus loss, including Alt+Tab.
 Notifications, overlays or brief display transitions can appear in clips.
-The Fullscreen switch resets each time you launch the recorder. It selects
-720p60 with microphone off. Game audio and sound cues remain optional.
+The Fullscreen switch resets each time you launch the recorder. It keeps your output preset and disables the microphone. Game audio and sound cues remain optional.
 
 Press F9 to start and F10 to finish. Wait for SAVED before closing the app.
 If a shortcut is already in use, close the conflicting app and restart Kaju Recorder.
@@ -26,18 +25,20 @@ confirms a saved MP4 with a readable video track. Turn these off using
 Sound cues. They play outside game audio. A microphone near
 speakers may pick them up.
 
-GPU resizing detects the input size at the start of each clip. The full frame scales to 16:9, including stretched resolutions.
-Choose 720p and 60 fps in Kaju Recorder and leave Microphone off.
-Game audio can be on or off. GPU resize appears in the status panel
-while this path is active. The app converts frames on the GPU to 1280 x 720
-and passes them to Windows Media Foundation with their capture timestamps.
-A change in game window size stops this recording. Restart with F9.
-Other input sizes, the microphone mixer and other output presets are available
-in the standard window-only mode.
+Custom output and encoder
+Click Custom for even dimensions from 160 x 120 to 4096 x 4096 and a recording
+target of 1 to 240 fps. This leaves your monitor refresh rate unchanged.
+Hardware support and game load determine actual FPS. Choose 1280 x 720 at
+60 fps first. If your game slows down, try 45 or 30 fps. Restart capture
+after changing game resolution. The GPU path scales the frame to fill output.
 
-720p60 targets 60 fps with variable timing to avoid forcing repeats.
-Actual FPS depends on how often Windows delivers frames and encoder load.
-Other presets keep fixed frame timing.
+Hardware uses Windows encoding and supports the microphone in window mode.
+For a different balance, install FFmpeg with libx264 from a Windows build
+linked at https://ffmpeg.org/download.html and add it to PATH, or place
+ffmpeg.exe beside Kaju Recorder. Select FFmpeg in Custom. The GPU resizes
+frames and two CPU encoding threads compress video at below-normal priority.
+Game audio is optional. With game audio, allow extra disk space for separate
+tracks until the final MP4 is saved. Wait for SAVED before closing the app.
 
 With Fullscreen off, Windows Graphics Capture targets only the game window.
 There is no desktop fallback. Minimizing or closing the game ends the clip.

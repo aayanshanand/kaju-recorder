@@ -39,7 +39,7 @@ struct Fullscreen {
   if(!active())return -1;
   if(info.LastPresentTime.QuadPart<=armed.QuadPart)return 0;
   at=(long long)(info.LastPresentTime.QuadPart*(10000000.0/freq.QuadPart));
-  if(at+30000<due)return 0;
+  if(at+tolerance<due)return 0;
   auto tex=res.as<ID3D11Texture2D>();D3D11_TEXTURE2D_DESC desc{};tex->GetDesc(&desc);
   if(desc.Width!=surface.ModeDesc.Width||desc.Height!=surface.ModeDesc.Height||
      desc.Format!=DXGI_FORMAT_B8G8R8A8_UNORM)return -1;
