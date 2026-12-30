@@ -48,6 +48,15 @@ struct Sound {
   HR(writer->WriteSample(stream,sample.get()));written+=n;
  }
  void pad(long long target){while(target>written)send(nullptr,(int)min(4800LL,target-written));}
+ void discard(){
+  if(!capture)return;
+  for(int k=0;k<100;k++){
+   UINT32 n=0;BYTE* data=nullptr;DWORD flags=0;
+   HRESULT hr=capture->GetBuffer(&data,&n,&flags,nullptr,nullptr);
+   if(hr==AUDCLNT_S_BUFFER_EMPTY)break;
+   HR(hr);HR(capture->ReleaseBuffer(n));
+  }
+ }
  void pump(long long base){
   if(!capture)return;
   LARGE_INTEGER q,f;QueryPerformanceCounter(&q);QueryPerformanceFrequency(&f);

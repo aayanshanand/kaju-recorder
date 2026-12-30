@@ -1,7 +1,7 @@
 Kaju Recorder for Windows 11 x64
 
 Open Kaju Recorder.exe and keep it running. No administrator access is required.
-Start Valorant and press F9 in the game. Kaju Recorder checks the focused game
+Start Valorant and press your Start shortcut (F9 by default) in the game. Kaju Recorder checks the focused game
 window first. Normal mode captures that window only.
 
 Exclusive fullscreen
@@ -14,11 +14,19 @@ This optional mode uses DXGI display duplication on the game monitor. It
 requires the Valorant window to fill that monitor and be in focus. It checks
 focus when acquiring frames and stops on focus loss, including Alt+Tab.
 Notifications, overlays or brief display transitions can appear in clips.
-The Fullscreen switch resets each time you launch the recorder. It keeps your output preset and disables the microphone. Game audio and sound cues remain optional.
+The Fullscreen checkbox resets each time you launch the recorder. It keeps your output preset and disables the microphone. Game audio and sound cues remain optional.
 
-Press F9 to start and F10 to finish. Wait for SAVED before closing the app.
-If a shortcut is already in use, close the conflicting app and restart Kaju Recorder.
-The on-screen buttons work independently of the shortcuts.
+Close (X) hides the app in the system tray. Recording and shortcuts stay active.
+Double-click the tray icon to restore the window. Right-click to open controls.
+Quit Kaju Recorder saves the current clip before exiting. Changing focus away
+from exclusive fullscreen still ends that capture for privacy.
+
+Open Hotkeys to change these defaults for all resolutions, FPS and encoders.
+F9 starts. F10 saves. F8 pauses or resumes. F6 hides or restores the window.
+F7 toggles the microphone before recording or mutes a mic enabled at startup.
+Mic capture requires Windows encoding in window mode. Hover over a circled
+question mark for help. To change a shortcut, click its field, press a
+function key or a combination like Ctrl+Shift+R, then click Apply.
 
 A rising sound confirms frames have started arriving. A descending sound
 confirms a saved MP4 with a readable video track. Turn these off using
@@ -26,10 +34,14 @@ Sound cues. They play outside game audio. A microphone near
 speakers may pick them up.
 
 Custom output and encoder
-Click Custom for even dimensions from 160 x 120 to 4096 x 4096 and a recording
-target of 1 to 240 fps. This leaves your monitor refresh rate unchanged.
+Click Custom to select one of 27 Valorant sizes and a frame rate from the
+dropdowns. This leaves your monitor refresh rate unchanged.
 Hardware support and game load determine actual FPS. Choose 1280 x 720 at
-60 fps first. If your game slows down, try 45 or 30 fps. Restart capture
+50 fps first. Leave the microphone off to use direct GPU surfaces.
+Game first requires mic off. Under sustained CPU pressure it steps through
+50, 40 and 30 fps as needed, with faster protection at severe load.
+It restores one step after five stable samples with CPU below 72 percent. Turn it off
+under Custom for a fixed target. Actual frame delivery can still vary. Restart capture
 after changing game resolution. The GPU path scales the frame to fill output.
 
 Hardware uses Windows encoding and supports the microphone in window mode.
@@ -57,7 +69,7 @@ Default clips go in Recordings beside the program.
 
 The live number estimates capture activity. The MP4 average is calculated from
 the saved video track, including any repeated frames. Neither measures
-game FPS. Try 720p45 if performance dips. Try 900p60 and then 1080p60
+game FPS. Try 720p50 if performance dips. Try 900p60 and then 1080p60
 only if the lower preset stays smooth. Hardware encoding is requested
 through Windows Media Foundation. Driver and load affect actual performance.
 

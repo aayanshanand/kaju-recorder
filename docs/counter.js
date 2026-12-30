@@ -19,7 +19,7 @@
    const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),15000)
    try{
      // Preserve the last GitHub ZIP totals for retired releases, even during API cache refreshes.
-     const retired=new Map([[502622374,4],[502636067,1],[502656332,2]])
+     const retired=new Map([[502622374,4],[502636067,1],[502656332,2],[502658723,5],[502826980,2],[503557395,2]])
      let count=0,page=1,latest
      while(true){
        const url='https://api.github.com/repos/aayanshanand/kaju-recorder/releases?per_page=100&page='+page+'&refresh='+Math.floor(last/interval)

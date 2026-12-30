@@ -43,7 +43,7 @@ function settings() {
 function explain() {
   const mode=settings()
   $('#message').textContent=mode==='720p at 60 fps'?'GPU resize detects your game resolution with the mic off.':
-    mode.includes('45 fps')?'45 fps reduces the number of frames the app needs to encode.':'Higher resolutions can increase GPU load. Check a practice clip first.'
+    mode.includes('30 fps')?'30 fps reduces recording load on slower PCs.':mode.includes('50 fps')?'50 fps reduces encoding work compared with 60 fps.':'Higher resolutions can increase GPU load. Check a practice clip first.'
 }
 let clip=null, running=false, stopLimit, saveTimeout
 const message=$('#message')

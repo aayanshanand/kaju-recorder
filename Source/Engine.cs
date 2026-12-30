@@ -8,6 +8,11 @@ sealed class HybridEncoder : IDisposable {
  Process encoder;
  readonly string exe,output,video,audio;
  readonly int frameSize;
+ readonly bool hasAudio;
+ readonly List<string> parts=new List<string>();
+ readonly string encode;
+ bool split;
+ public void ResumeVideo(){split=true;}
  [System.Runtime.InteropServices.DllImport("kernel32.dll")]
  static extern bool WriteFile(Microsoft.Win32.SafeHandles.SafeFileHandle handle,IntPtr data,int count,out int written,IntPtr overlapped);
  public static string Find(){
@@ -33,14 +38,20 @@ sealed class HybridEncoder : IDisposable {
  }
  public HybridEncoder(string path,int w,int h,bool game){
   exe=Find();if(exe==null)throw new IOException("Install FFmpeg or choose Hardware in Custom.");
-  output=path;video=game?path+".video.mp4":path;audio=path+".audio.m4a";
+  output=path;hasAudio=game;video=path+".video.mp4";parts.Add(video);audio=path+".audio.m4a";
   frameSize=w*h*3/2;
-  encoder=Start("-f rawvideo -pixel_format nv12 -video_size "+w+"x"+h+
-   " -probesize 32 -analyzeduration 0 -framerate 1000 -use_wallclock_as_timestamps 1 -i pipe:0 -an -fps_mode vfr -enc_time_base 1:1000 -c:v libx264 -preset ultrafast -tune zerolatency -threads 2 -crf 23 -g 120 -colorspace bt709 \""+video+"\"");
+  encode="-f rawvideo -pixel_format nv12 -video_size "+w+"x"+h+
+   " -probesize 32 -analyzeduration 0 -framerate 1000 -use_wallclock_as_timestamps 1 -i pipe:0 -an -fps_mode vfr -enc_time_base 1:1000 -c:v libx264 -preset ultrafast -tune zerolatency -threads 2 -crf 23 -g 120 -colorspace bt709 ";
+  encoder=Start(encode+"\""+video+"\"");
  }
  public int Push(IntPtr p,int n){
   try{
    if(n!=frameSize)return 0;
+   if(split){
+    Finish(encoder);encoder.Dispose();
+    string next=output+".part"+parts.Count+".mp4";
+    encoder=Start(encode+"\""+next+"\"");parts.Add(next);split=false;
+   }
    var pipe=(FileStream)encoder.StandardInput.BaseStream;int written;
    if(!WriteFile(pipe.SafeFileHandle,p,n,out written,IntPtr.Zero)||written!=n)return 0;
    return 1;
@@ -53,9 +64,21 @@ sealed class HybridEncoder : IDisposable {
  }
  public void Save(){
   Finish(encoder);
-  if(video==output)return;
-  using(var mux=Start("-i \""+video+"\" -i \""+audio+"\" -map 0:v -map 1:a -c copy \""+output+"\""))Finish(mux);
-  if(Stats.Average(output)>0)try{File.Delete(video);File.Delete(audio);}catch(IOException){}
+  if(!hasAudio&&parts.Count==1){File.Move(video,output);return;}
+  string list=output+".segments.txt";
+  string input="-i \""+video+"\"";
+  if(parts.Count>1){
+   using(var stream=new FileStream(list,FileMode.CreateNew,FileAccess.Write))
+   using(var text=new StreamWriter(stream,new System.Text.UTF8Encoding(false)))
+    foreach(string part in parts)text.WriteLine("file '"+Path.GetFileName(part)+"'");
+   input="-f concat -safe 1 -i \""+list+"\"";
+  }
+  using(var mux=Start(input+(hasAudio?" -i \""+audio+"\" -map 0:v -map 1:a":" -map 0:v")+" -c copy \""+output+"\""))Finish(mux);
+  if(Stats.Average(output)>0)try{
+   foreach(string part in parts)File.Delete(part);
+   if(hasAudio)File.Delete(audio);
+   if(parts.Count>1)File.Delete(list);
+  }catch(IOException){}catch(UnauthorizedAccessException){}
  }
  public void Dispose(){
   try{if(!encoder.HasExited)Finish(encoder);}catch{}finally{encoder.Dispose();}

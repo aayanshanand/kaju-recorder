@@ -6,6 +6,8 @@
 #include <mfapi.h>
 #include <mfidl.h>
 #include <mfreadwrite.h>
+#include <strmif.h>
+#include <codecapi.h>
 #include <winrt/base.h>
 #include <winrt/Windows.Foundation.h>
 #include <winrt/Windows.Graphics.Capture.h>
@@ -110,6 +112,25 @@ Ptr<IMFMediaType> video(bool compressed){
  HR(t->SetUINT32(MF_MT_YUV_MATRIX,MFVideoTransferMatrix_BT709));
  if(compressed)HR(t->SetUINT32(MF_MT_AVG_BITRATE,UINT(clamp(8LL*outW*outH*rate/55,1000000LL,60000000LL))));return t;
 }
+// Request speed over compression on the D3D11 path. Some drivers expose only
+// a subset of the codec controls, so each tuning hint is optional.
+static void tune(IMFSinkWriter* writer,DWORD stream){
+ auto extended=winrt::com_ptr<IMFSinkWriterEx>{};
+ if(FAILED(writer->QueryInterface(IID_PPV_ARGS(extended.put()))))return;
+ for(DWORD i=0;i<8;i++){
+  Ptr<IMFTransform> transform;GUID category{};
+  if(FAILED(extended->GetTransformForStream(stream,i,&category,transform.put())))break;
+  if(category!=MFT_CATEGORY_VIDEO_ENCODER)continue;
+  auto codec=transform.try_as<ICodecAPI>();if(!codec)return;
+  VARIANT v{};v.vt=VT_UI4;v.ulVal=0;
+  codec->SetValue(&CODECAPI_AVEncCommonQualityVsSpeed,&v);
+  codec->SetValue(&CODECAPI_AVEncMPVDefaultBPictureCount,&v);
+  v.vt=VT_BOOL;v.boolVal=VARIANT_TRUE;
+  codec->SetValue(&CODECAPI_AVLowLatencyMode,&v);
+  codec->SetValue(&CODECAPI_AVEncCommonRealTime,&v);
+  return;
+ }
+}
 #include "Sound.h"
 #include "Fullscreen.h"
 typedef int (__stdcall *Progress)(int);
@@ -122,7 +143,7 @@ static int run(HWND w,DWORD pid,LPCWSTR file,int audio,int mode,Progress progres
  HR(get_activation_factory<GraphicsCaptureItem,IGraphicsCaptureItemInterop>()->CreateForWindow(w,guid_of<GraphicsCaptureItem>(),put_abi(item)));
  size=item.Size();if(size.Width<=0||size.Height<=0)return -2;
  }
- phase=2;GPU gpu(mode?full.monitor:nullptr);
+ phase=2;GPU gpu(full.monitor);
  Direct3D11CaptureFramePool pool{nullptr};GraphicsCaptureSession session{nullptr};
  winrt::event_token token{};auto ev=make_shared<winrt::handle>(CreateEvent(nullptr,FALSE,FALSE,nullptr));
  if(mode){full.start(gpu);}else{
@@ -135,25 +156,58 @@ static int run(HWND w,DWORD pid,LPCWSTR file,int audio,int mode,Progress progres
  token=pool.FrameArrived([ev](auto const&,auto const&){SetEvent(ev->get());});
  }
  phase=3;Ptr<IMFAttributes> a;HR(MFCreateAttributes(a.put(),4));
+ if(!consume)HR(a->SetUINT32(MF_LOW_LATENCY,TRUE));
  HR(a->SetUINT32(MF_READWRITE_ENABLE_HARDWARE_TRANSFORMS,TRUE));HR(a->SetUnknown(MF_SINK_WRITER_D3D_MANAGER,gpu.mgr.get()));
  Ptr<IMFSinkWriter> writer;DWORD vid=0;if(!consume||audio)HR(MFCreateSinkWriterFromURL(file,nullptr,a.get(),writer.put()));
- if(!consume){HR(writer->AddStream(video(true).get(),&vid));HR(writer->SetInputMediaType(vid,video(false).get(),nullptr));}
+ if(!consume){HR(writer->AddStream(video(true).get(),&vid));HR(writer->SetInputMediaType(vid,video(false).get(),nullptr));tune(writer.get(),vid);}
  phase=4;Sound sound(writer.get(),pid,audio);
  phase=5;if(writer)HR(writer->BeginWriting());
  vector<BYTE> pixels;
  if(consume)pixels.resize(outW*outH*3/2);if(session)session.StartCapture();
- int count=0;long long base=0,last=0,due=0,lastTick=0;Ptr<IMFSample> prev;
+ int count=0;long long resumeAfter=0,base=0,last=0,due=0,lastTick=0;Ptr<IMFSample> prev;
  ULONGLONG tick=GetTickCount64(),initial=tick;
  for(;;){
   auto now=GetTickCount64();
   if(now-tick>=150){DWORD owner=0;GetWindowThreadProcessId(w,&owner);
-   if(owner!=pid||IsIconic(w)||!IsWindowVisible(w)||progress(count)||(!count&&now-initial>5000))break;tick=now;
+   if(owner!=pid||IsIconic(w)||!IsWindowVisible(w)||(!count&&now-initial>5000))break;
+   // Keep checking focus while paused. Exclude the gap from both media clocks.
+   int command=progress(count);
+   if(command==2){
+    auto before=GetTickCount64();
+    do{
+     Sleep(50);
+     if(!IsWindowVisible(w)||IsIconic(w)||(mode&&!full.active())){command=1;break;}
+     sound.discard();
+     command=progress(count);
+    }while(command==2);
+    if(command!=1){
+     long long gap=(GetTickCount64()-before)*10000LL;
+     base+=gap;last+=gap;lastTick+=gap;due=last+interval;
+     LARGE_INTEGER q,f;QueryPerformanceCounter(&q);QueryPerformanceFrequency(&f);
+     resumeAfter=(long long)(q.QuadPart*(10000000.0/f.QuadPart));
+     tick=GetTickCount64();continue;
+    }
+   }
+   if(command>0)break;
+   if(command<=-30&&command>=-rate){
+    int cap=-command;
+    interval=(10000000LL+cap/2)/cap;tolerance=min(30000LL,interval/5);
+    if(last)due=last+interval;
+   }
+   tick=now;
   }
   Direct3D11CaptureFrame frame{nullptr};Ptr<IMFSample> sample;long long at=0;
   if(mode){
    phase=6;int status=full.next(gpu,sample,at,due);
    if(status<0)break;
-  }else frame=pool.TryGetNextFrame();
+  }else{
+   frame=pool.TryGetNextFrame();
+   // When the encoder has fallen behind, release queued stale frames before scaling.
+   for(int skip=0;frame&&skip<2;++skip){
+    auto newer=pool.TryGetNextFrame();if(!newer)break;
+    frame.Close();frame=std::move(newer);
+   }
+  }
   if(!frame&&!sample){
    if((mode||WaitForSingleObject(ev->get(),40)==WAIT_TIMEOUT)&&prev){
     // Keep audio moving during a static menu without submitting repeated video frames.
@@ -175,6 +229,7 @@ static int run(HWND w,DWORD pid,LPCWSTR file,int audio,int mode,Progress progres
   auto sz=frame.ContentSize();if(sz.Width!=size.Width||sz.Height!=size.Height)break;
   at=frame.SystemRelativeTime().count();
   }
+  if(at<resumeAfter)continue;
   if(!base)base=at;
   if(at<last||at+tolerance<due)continue;
   // Keep the sampling clock independent of refresh rate. Skip missed slots.
@@ -185,10 +240,11 @@ static int run(HWND w,DWORD pid,LPCWSTR file,int audio,int mode,Progress progres
    Ptr<IMFMediaBuffer> buf;HR(sample->GetBufferByIndex(0,buf.put()));
    HR(buf.as<IMF2DBuffer>()->ContiguousCopyTo(pixels.data(),DWORD(pixels.size())));
    if(!consume(pixels.data(),int(pixels.size())))throw hresult_error(E_FAIL);
-   last=lastTick=at;++count;sound.pump(base);continue;
+   last=lastTick=at;++count;if(count==1&&progress(count)==1)break;sound.pump(base);continue;
   }
   if(prev){phase=7;HR(prev->SetSampleDuration(at-last));HR(writer->WriteSample(vid,prev.get()));}
   HR(sample->SetSampleTime(at-base));prev=sample;last=at;++count;
+  if(count==1&&progress(count)==1)break;
   phase=8;sound.pump(base);
  }
  if(pool){pool.FrameArrived(token);session.Close();pool.Close();}

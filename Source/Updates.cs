@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 using System.Web.Script.Serialization;
 using System.Windows.Forms;
 
-[assembly: AssemblyVersion("1.4.0.0")]
+[assembly: AssemblyVersion("1.7.0.0")]
 [assembly: AssemblyProduct("Kaju Recorder")]
 
 partial class KajuRecorder {
@@ -61,8 +61,8 @@ partial class KajuRecorder {
  }
  void SetupUpdates(){
   ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
-  updateStatus=L("Kaju Recorder "+Current.ToString(3),26,581,378,32,9,soft);
-  updateButton=B("Check for updates",415,579,178,36,delegate{
+  updateStatus=L("Kaju Recorder "+Current.ToString(3),26,581,365,32,9,soft);
+  updateButton=B("Check for updates",398,579,166,36,delegate{
    if(offer==null)CheckUpdates();else Install();
   });
   tips.SetToolTip(updateButton,"A new version downloads, verifies and restarts with one click. Settings and clips stay in place.");
