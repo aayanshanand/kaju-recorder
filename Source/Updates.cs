@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Diagnostics;
 using System.IO;
 using System.Net;
@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 using System.Web.Script.Serialization;
 using System.Windows.Forms;
 
-[assembly: AssemblyVersion("1.7.0.0")]
+[assembly: AssemblyVersion("2.1.2.0")]
 [assembly: AssemblyProduct("Kaju Recorder")]
 
 partial class KajuRecorder {
@@ -61,8 +61,8 @@ partial class KajuRecorder {
  }
  void SetupUpdates(){
   ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
-  updateStatus=L("Kaju Recorder "+Current.ToString(3),26,581,365,32,9,soft);
-  updateButton=B("Check for updates",398,579,166,36,delegate{
+  updateStatus=L("Kaju Recorder "+Current.ToString(3),26,609,430,32,9,soft);
+  updateButton=B("Check for updates",699,608,175,34,delegate{
    if(offer==null)CheckUpdates();else Install();
   });
   tips.SetToolTip(updateButton,"A new version downloads, verifies and restarts with one click. Settings and clips stay in place.");
@@ -73,7 +73,7 @@ partial class KajuRecorder {
   FormClosed+=(s,e)=>updateTimer.Dispose();
  }
  void UpdateButtonState(){
-  if(updateButton!=null)updateButton.Enabled=!checking&&!updating&&worker==null&&!waiting;
+  if(updateButton!=null)updateButton.Enabled=!checking&&!updating&&worker==null&&!waiting&&!gate;
  }
  async void CheckUpdates(){
   if(checking||updating||worker!=null||waiting||IsDisposed)return;
@@ -91,7 +91,7 @@ partial class KajuRecorder {
   }finally{checking=false;if(!IsDisposed)UpdateButtonState();}
  }
  async void Install(){
-  if(updating||checking||worker!=null||waiting||offer==null)return;
+  if(updating||checking||worker!=null||waiting||gate||offer==null)return;
   updating=true;UpdateButtonState();
   var active=new System.Collections.Generic.List<Control>();
   foreach(Control c in Controls)if(c.Enabled&&(c is Button||c is CheckBox)){active.Add(c);c.Enabled=false;}

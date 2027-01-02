@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -11,11 +11,11 @@ using System.Windows.Forms;
 internal static class Package {
  internal const string App="Kaju Recorder.exe";
  internal static readonly string[] Files={
-  "KajuCapture.dll","ScreenRecorderLib.dll","LICENSE","Readme.txt",
+  "KajuPace.dll","Source/Pace.cpp","ScreenRecorderLib.dll","LICENSE","Readme.txt",
   "Source/Brand.png","Source/Build.cmd","Source/Controls.cs","Source/Engine.cs",
-  "Source/Fast.cpp","Source/Fullscreen.h","Source/Kaju.ico","Source/KajuRecorder.cs",
-  "Source/Saved.wav","Source/Sound.h","Source/Start.wav","Source/Stats.cs",
-  "Source/Updates.cs","Source/Package.cs",App
+  "Source/Kaju.ico","Source/KajuRecorder.cs",
+  "Source/Saved.wav","Source/Start.wav","Source/Stats.cs",
+  "Source/Storage.cs","Source/Telemetry.cs","Source/Updates.cs","Source/Package.cs",App
  };
  static void Local(string path){
   if((File.GetAttributes(path)&FileAttributes.ReparsePoint)!=0)

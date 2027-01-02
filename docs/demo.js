@@ -42,7 +42,7 @@ function settings() {
 }
 function explain() {
   const mode=settings()
-  $('#message').textContent=mode==='720p at 60 fps'?'GPU resize detects your game resolution with the mic off.':
+  $('#message').textContent=mode==='720p at 30 fps'?'Performance boost uses this target with GPU encoding at 3 Mbps.':
     mode.includes('30 fps')?'30 fps reduces recording load on slower PCs.':mode.includes('50 fps')?'50 fps reduces encoding work compared with 60 fps.':'Higher resolutions can increase GPU load. Check a practice clip first.'
 }
 let clip=null, running=false, stopLimit, saveTimeout
@@ -210,7 +210,7 @@ function makePracticeClip(){
  function start(h,fps,onLimit){
    reset()
    get('sample').hidden=false
-   canvas.width=h*16/9;canvas.height=h;c.setTransform(h/720,0,0,h/720,0,0)
+   canvas.width=h===480?854:h*16/9;canvas.height=h;c.setTransform(canvas.width/1280,0,0,h/720,0,0)
    const id=run,began=performance.now(),parts=[]
    let last=-100
    function loop(now){

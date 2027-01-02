@@ -1,83 +1,116 @@
-Kaju Recorder for Windows 11 x64
+KAJU RECORDER 2.1.2   /   WINDOWS
 
-Open Kaju Recorder.exe and keep it running. No administrator access is required.
-Start Valorant and press your Start shortcut (F9 by default) in the game. Kaju Recorder checks the focused game
-window first. Normal mode captures that window only.
+Start in Normal for the main display. Press F6 to hide or restore Kaju.
+Normal includes other apps, so close private windows before starting.
+System audio and your microphone are independent. Microphone defaults to off.
 
-Exclusive fullscreen
-Choose your preferred fullscreen resolution. If the normal mode gives black video
-or fails to start, enable Fullscreen at the top of Kaju Recorder. Confirm
-the display capture warning, switch back to Valorant and press F9. The Start
-button also gives you 15 seconds to switch to the game. F10 saves the clip.
+Choose ValRec for game-only capture. Allow the local check to read processor,
+graphics, RAM, the game install location and available space on its drive.
+No report is created if you decline. Your last approved report is stored as
+ValRec-device.txt next to Kaju Recorder.exe. Open it from the device panel.
+Only the drive and free space are saved for the game, not the full game path.
+Device information is never sent to GitHub. The update check separately
+contacts GitHub for public release information using the app version.
 
-This optional mode uses DXGI display duplication on the game monitor. It
-requires the Valorant window to fill that monitor and be in focus. It checks
-focus when acquiring frames and stops on focus loss, including Alt+Tab.
-Notifications, overlays or brief display transitions can appear in clips.
-The Fullscreen checkbox resets each time you launch the recorder. It keeps your output preset and disables the microphone. Game audio and sound cues remain optional.
+Potato PC suggests 480p30, Ok Ok Ji PC suggests 720p50 and Dayum PC suggests
+1080p60. They are shortcuts. All recording sizes and frame rates stay available.
+Resolution sets output dimensions. Recording FPS is independent of monitor Hz.
+Use GPU encoding first. Software encoding can require much more CPU.
+Start with 720p30 if frame delivery is uneven. Use 480p30 if overloaded.
+Changing bitrate adjusts size and detail. It cannot fix slow game rendering.
 
-Close (X) hides the app in the system tray. Recording and shortcuts stay active.
-Double-click the tray icon to restore the window. Right-click to open controls.
-Quit Kaju Recorder saves the current clip before exiting. Changing focus away
-from exclusive fullscreen still ends that capture for privacy.
+In ValRec, press F9 while Valorant has focus. If starting from Kaju, switch
+to the game within 30 seconds. Only the game window is selected. Switching
+away requests black video while audio continues. Windows must expose frames
+from the game window. Some exclusive fullscreen configurations may block it.
+Kaju does not fall back to capturing your desktop in this mode.
 
-Open Hotkeys to change these defaults for all resolutions, FPS and encoders.
-F9 starts. F10 saves. F8 pauses or resumes. F6 hides or restores the window.
-F7 toggles the microphone before recording or mutes a mic enabled at startup.
-Mic capture requires Windows encoding in window mode. Hover over a circled
-question mark for help. To change a shortcut, click its field, press a
-function key or a combination like Ctrl+Shift+R, then click Apply.
+F9 starts, F10 stops and saves, F8 toggles pause, F7 toggles microphone
+and F6 shows or hides the app. Change them in Hotkeys for both modes.
+Enable microphone before recording if you want to use F7 during the clip.
+X hides to tray by default. Right-click the tray icon and select Quit to exit.
+In Settings, uncheck Keep Kaju in the system tray to save and exit with X.
+Choose a separate folder for Normal and ValRec under Settings > Save folders.
+Change on the main screen changes only that mode. Existing clips stay put.
 
-A rising sound confirms frames have started arriving. A descending sound
-confirms a saved MP4 with a readable video track. Turn these off using
-Sound cues. They play outside game audio. A microphone near
-speakers may pick them up.
+Choose a local folder with free space. The worker first writes a partial MP4.
+Wait for SAVED before opening a clip. Kaju checks tracks and their lengths,
+and samples playback at both ends if FFmpeg is available. Files that fail
+validation retain a .partial.mp4 suffix for inspection. An interrupted MP4
+may not be recoverable. Never rename a partial file over a working clip.
+Standard capture shows the encoded frame rate after saving.
 
-Custom output and encoder
-Click Custom to select one of 27 Valorant sizes and a frame rate from the
-dropdowns. This leaves your monitor refresh rate unchanged.
-Hardware support and game load determine actual FPS. Choose 1280 x 720 at
-50 fps first. Leave the microphone off to use direct GPU surfaces.
-Game first requires mic off. Under sustained CPU pressure it steps through
-50, 40 and 30 fps as needed, with faster protection at severe load.
-It restores one step after five stable samples with CPU below 72 percent. Turn it off
-under Custom for a fixed target. Actual frame delivery can still vary. Restart capture
-after changing game resolution. The GPU path scales the frame to fill output.
+VALREC AT 720p30
 
-Hardware uses Windows encoding and supports the microphone in window mode.
-For a different balance, install FFmpeg with libx264 from a Windows build
-linked at https://ffmpeg.org/download.html and add it to PATH, or place
-ffmpeg.exe beside Kaju Recorder. Select FFmpeg in Custom. The GPU resizes
-frames and two CPU encoding threads compress video at below-normal priority.
-Game audio is optional. With game audio, allow extra disk space for separate
-tracks until the final MP4 is saved. Wait for SAVED before closing the app.
+For a low-power laptop, start with 720p, 30 FPS, 4 Mbps, GPU encoding on
+and the microphone off. You can leave game audio on. The quality menu offers Performance boost (720p30, 3 Mbps, GPU on),
+Balanced, High quality, Ultra quality and Custom bitrate. High and Ultra
+use 1.5 and 2 times the Balanced bitrate. Editing Mbps selects Custom.
+Reducing bitrate saves space. Resolution and FPS have more effect on load.
+All output sizes are widescreen. The accelerated path fits the whole
+source into the frame and adds borders if the shapes differ. You do not
+need to change the monitor refresh rate or the game's resolution.
 
-With Fullscreen off, Windows Graphics Capture targets only the game window.
-There is no desktop fallback. Minimizing or closing the game ends the clip.
-Overlays rendered inside the game may still appear. If video is black,
-test the optional Fullscreen mode in the practice range.
-Audio is selected separately. Leave only Valorant audio checked for game
-sound without your mic. Check both for a mixed audio track. Clear both to
-record silently. The microphone checkbox affects this recording only.
-Game sound targets VALORANT-Win64-Shipping. Voice chat routed through
-another process may be absent. Check a practice clip before playing.
+The 720p30 path tries to send D3D11 surfaces to a video encoder through
+Media Foundation. Capture, video submission and game audio run on separate
+threads. A buffer starts with room for 24 pending NV12 pictures to absorb
+short encoder delays, using about 33 MiB including the in-flight picture
+at 1280 x 720. During stalls the queue can expand to 72, 120 or 210
+pictures when at least 1.25, 2 or 3 GiB of RAM respectively is free.
+At the highest limit these pictures use about 278 MiB, plus driver
+overhead. The 30 FPS surface path uses 155 ms of processing delay
+to smooth uneven delivery and selects pictures by their capture times. At the limit, Kaju drops older pictures and keeps elapsed
+time. No setting can guarantee every target frame under sustained load.
 
-Change selects the output folder. Open shows the selected folder.
-Settings are stored in settings.txt beside Kaju Recorder.exe.
-Play last clip opens your latest successful recording from this session.
-Default clips go in Recordings beside the program.
+Kaju uses FFmpeg to combine the accelerated video and game audio tracks.
+Keep FFmpeg on PATH or next to Kaju. Other accelerated presets try FFmpeg
+with h264_qsv on compatible Intel systems. Kaju excludes the encoder's
+12 warmup pictures from these clips. If initialization fails before the
+first picture, Kaju can try another path. Standard capture also supports
+microphone mixing. Check capture.log for SURFACE, FALLBACK or STANDARD.
 
-The live number estimates capture activity. The MP4 average is calculated from
-the saved video track, including any repeated frames. Neither measures
-game FPS. Try 720p50 if performance dips. Try 900p60 and then 1080p60
-only if the lower preset stays smooth. Hardware encoding is requested
-through Windows Media Foundation. Driver and load affect actual performance.
+SAVING AND RECOVERY
 
-Keep KajuCapture.dll and ScreenRecorderLib.dll beside the EXE. This app uses ScreenRecorderLib
-7.0.1 (MIT, see LICENSE) from https://www.nuget.org/packages/ScreenRecorderLib/7.0.1
-Rebuild with Source\Build.cmd while Kaju Recorder is closed. The build requires
-MSVC x64 C++20, Windows SDK 10.0.26100 and .NET Framework 4.x.
+Settings > Use SSD cache temporarily writes to H:\Kaju Recorder Cache
+when the destination is a local HDD, Windows identifies H: as solid state,
+and the cache drive has at least 2 GiB free at startup. Otherwise Kaju
+uses your chosen folder directly. Both modes keep their own save folders.
+The SSD cache and local diagnostics default to on. Both can be disabled.
 
-Updates
-Kaju Recorder 1.2.0 checks for stable releases at startup and daily while idle. Click Update now to download, verify and install the release. The app restarts automatically. Settings and recordings stay in place. Versions 1.0 and 1.1 need one manual upgrade. Close the app and extract the Windows ZIP over the existing program folder.
-The update request includes the app version, not clips or recording settings.
+Allow room for a second copy while combining tracks. After F10, wait for
+SAVED. Kaju checks the clip, copies it to the selected folder if needed,
+and compares SHA-256 hashes before publishing a cached file. Only then
+does Kaju remove its temporary tracks. If copying or verification fails,
+check Settings > Cache folder and the destination. Keep partial files and
+separate .video.mp4 and .audio.m4a tracks for possible recovery. Recovery
+of damaged or interrupted clips is not guaranteed.
+
+CHECK CLIP means an accelerated recording was over half a second shorter
+than its capture timeline. Kaju saves the available video, keeps the source
+tracks for recovery and skips the normal success sound. The status line
+can also warn about sustained CPU or GPU load. These tips do not change
+your selected resolution, frame rate or game settings.
+
+READING THE NUMBERS
+
+The target FPS is the requested recording speed. Fresh FPS counts new
+captures per active second, excluding time away from the game. A newly
+captured picture can still show the same content. Missed slots can repeat
+a picture or extend its duration. File FPS measures encoded samples over
+time. A 30 FPS file can still have visible stutters. Longest frame shows
+the longest encoded sample interval. Repeats with regular timestamps can
+still be present. Orange indicates a timing gap or low fresh FPS.
+
+Settings > Live performance and local diagnostics shows available system
+CPU, RAM, NVIDIA GPU, power and temperatures during recording. Game presents
+uses the installed PresentMon service when available. It measures the game
+process separately from recording FPS. Unsupported sensors show n/a. Kaju
+does not install drivers, change power plans or cap the game.
+
+Settings > View capture log opens capture.log beside Kaju Recorder.exe.
+This local file contains recording names, status, errors and, when enabled,
+performance readings. Queue is the number of pictures waiting to be sent.
+Drops counts pictures evicted from the direct encoder queue. Encode is
+the peak submission time during the last sample, including buffer waits.
+Age measures time since the last selected capture. The pipeline includes
+intentional buffering. These values do not measure keyboard or mouse lag.
