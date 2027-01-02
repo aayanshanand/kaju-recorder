@@ -6,7 +6,7 @@
 <meta name="description" content="Record VALORANT with F9 and save local MP4 clips with F10. Free, portable Windows 11 recorder with game audio and GPU resizing.">
 <meta name="theme-color" content="#faf7ef"><link rel="icon" href="icon.png">
 <link rel="preload" href="head.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=212"><script defer src="demo.js?v=212"></script><script defer src="counter.js?v=212a"></script>
+<link rel="stylesheet" href="style.css?v=212"><script defer src="demo.js?v=212"></script><script defer src="counter.js?v=213"></script>
 </head>
 <body id="top">
 <svg style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -25,7 +25,7 @@
 <h1>Capture the<br><em>clutch.</em></h1>
 <p>Record your main screen or choose ValRec for VALORANT only. Press <kbd>F9</kbd> to start and <kbd>F10</kbd> to save an MP4 on your PC.</p>
 <div class="actions"><a class="button primary" href="https://github.com/aayanshanand/kaju-recorder/releases/latest/download/Kaju-Recorder.zip"><svg><use href="#win"/></svg> Download for Windows</a><a class="try" href="#demo"><b>▶</b> Try the demo</a></div>
-<div class="meta">FREE <span>/</span> WINDOWS 11 X64 <span>/</span> <span id="version">V2.1.2</span> <span>/</span> <span id="size">1022 KB ZIP</span></div>
+<div class="meta">FREE <span>/</span> WINDOWS 11 X64 <span>/</span> <span id="version">V2.1.3</span> <span>/</span> <span id="size">1005 KB ZIP</span></div>
 <a id="downloads" href="https://github.com/aayanshanand/kaju-recorder/releases" title="Windows ZIP downloads across GitHub releases"><i></i><span>Checking GitHub downloads…</span></a>
 </div>
 <div class="art"><img src="raven.png" width="1310" height="1196" alt="A black raven in a gaming headset with an orange scarf" fetchpriority="high">
@@ -55,9 +55,9 @@
 <section id="faq" class="wrap grid"><div><div class="eyebrow"><i></i> FAQ</div><h2>Good to know<span>.</span></h2></div>
 <div>
 <details><summary>What does the demo download?</summary><p>A silent animation created on your device. Your browser chooses WebM or MP4 and may capture fewer frames than requested. Only the Windows app records gameplay.</p></details>
-<details><summary>What’s new in 2.1.2?</summary><p>ValRec buffers short encoder delays at 720p30 and handles game audio on a separate thread. Local diagnostics show fresh FPS. Heavy load can still cause stutter or audio gaps.</p></details>
+<details><summary>What’s new in 2.1.3?</summary><p>When the 720p30 encoder queue fills, ValRec spreads frame drops across the buffered footage to reduce long freezes. Heavy load can still lower the frame rate or cause stutter.</p></details>
 <details><summary>Which shortcuts can I change?</summary><p>Open Hotkeys to change the defaults for every preset. F9 starts, F10 saves, F8 pauses or resumes, F7 toggles the microphone and F6 shows or hides Kaju. Enable the mic before starting if you want to mute it during a clip. The browser demo uses F9 and F10.</p></details>
-<details><summary>How do I get updates?</summary><p>Coming from 1.7.0 or earlier? The package layout changed. Quit Kaju from the tray, back up settings.txt and extract the Windows ZIP into a fresh folder. Keep the old folder until you’ve checked settings and clips. In 2.1.2, use Update now for compatible releases.</p></details>
+<details><summary>How do I get updates?</summary><p>Coming from 1.7.0 or earlier? The package layout changed. Quit Kaju from the tray, back up settings.txt and extract the Windows ZIP into a fresh folder. Keep the old folder until you’ve checked settings and clips. In 2.1.3, use Update now for compatible releases.</p></details>
 <details><summary>Can I play in exclusive fullscreen?</summary><p>Windows must supply frames from the game window. Try borderless mode if exclusive fullscreen blocks capture. Switching away requests black video while audio continues. ValRec never switches to desktop capture.</p></details>
 <details><summary>How do I use FFmpeg?</summary><p>For accelerated recording with game audio, get a Windows build from the <a href="https://ffmpeg.org/download.html">FFmpeg download page</a>. Put ffmpeg.exe beside Kaju Recorder.exe or on PATH. Kaju uses it to combine tracks and check playback.</p></details>
 <details><summary>Which sizes and frame rates can I choose?</summary><p>Pair 480p, 720p or 1080p with 30, 40, 50 or 60 fps without changing your display refresh rate.</p></details>

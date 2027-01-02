@@ -1,6 +1,6 @@
 # Kaju Recorder
 
-Kaju Recorder 2.1.2 is a Windows x64 desktop and VALORANT window recorder.
+Kaju Recorder 2.1.3 is a Windows x64 desktop and VALORANT window recorder.
 
 [Download the Windows ZIP](https://github.com/aayanshanand/kaju-recorder/releases/latest/download/Kaju-Recorder.zip) · [Website and interactive demo](https://aayanshanand.github.io/kaju-recorder/) · [Recording guide](GUIDE.txt)
 
@@ -16,7 +16,7 @@ See [GUIDE.txt](GUIDE.txt) for recording controls and troubleshooting. Output ta
 
 ## Recording under load
 
-Start with **ValRec, 720p30, 4 Mbps, GPU encoding on and microphone off**. Game audio can stay enabled. Performance boost sets 720p30 at 3 Mbps with GPU encoding. Balanced, High quality, Ultra quality and custom bitrate are available in both modes. The direct 30 FPS path uses separate capture, audio and video submission threads, with a bounded queue of converted frames. Short delays can be absorbed. A full queue drops older frames and preserves their elapsed time.
+Start with **ValRec, 720p30, 4 Mbps, GPU encoding on and microphone off**. Game audio can stay enabled. Performance boost sets 720p30 at 3 Mbps with GPU encoding. Balanced, High quality, Ultra quality and custom bitrate are available in both modes. The direct 30 FPS path uses separate capture, audio and video submission threads, with a bounded queue of converted frames. Short delays can be absorbed. A full queue thins densely spaced frames and preserves their elapsed time.
 
 Settings lets you control local performance readings and SSD caching. When a hard drive is selected, the cache can stage clips in `H:\Kaju Recorder Cache` on a detected SSD. Kaju verifies the final copy before removing the cached recording. Keep any incomplete clips for recovery. The guide explains fresh FPS, file FPS, game presents and the sensor requirements.
 

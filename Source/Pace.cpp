@@ -558,10 +558,19 @@ struct SurfaceQueue {
   {
    std::lock_guard guard(lock);
    if(pending.size()>=capacity){
-    // Preserve an initial black transition if there is another picture
-    // we can drop. Durations bridge evictions using original slot times.
-    auto victim=pending.begin();
-    if(victim->slot==0||(victim->hidden&&!std::next(victim)->hidden))++victim;
+    // Removing the head repeatedly makes one long freeze. Thin the
+    // densest intervals instead, keeping both ends of the time window.
+    // Prefer redundant pictures on ties and protect focus transitions.
+    auto victim=pending.begin()+1;
+    int best=INT_MAX;
+    for(auto it=victim;it!=pending.end()-1;++it){
+     const auto& left=*(it-1);
+     const auto& right=*(it+1);
+     const int span=right.slot-left.slot;
+     const int score=span*2+int(it->fresh)
+       +(it->hidden!=left.hidden?1000000:0);
+     if(score<best){best=score;victim=it;}
+    }
     if(victim->fresh)--fresh;
     if(victim->texture)idle.push_back(std::move(victim->texture));
     pending.erase(victim);++dropped;
